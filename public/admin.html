@@ -159,7 +159,7 @@
       var card = el('article', 'entry');
       var top = el('div', 'entry-top');
       top.appendChild(el('h2', null, s.cls + ': ' + s.subject));
-      top.appendChild(el('p', 'meta', 'Sent by ' + s.teacher + (s.contact ? ' (' + s.contact + ')' : '') + ' on ' + new Date(s.time).toLocaleString()));
+      top.appendChild(el('p', 'meta', 'Sent by ' + s.teacher + ' on ' + new Date(s.time).toLocaleString()));
       card.appendChild(top);
       if (s.questions) { var q = el('pre', 'qbox', s.questions); q.tabIndex = 0; q.setAttribute('aria-label', 'Questions for ' + s.cls + ', ' + s.subject); card.appendChild(q); }
       var act = el('div', 'actions');

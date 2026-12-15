@@ -172,7 +172,7 @@
 
     var btn = $('send'); btn.disabled = true; btn.textContent = 'Sending...';
     var slow = setTimeout(function () { status('Sending'); }, 300);
-    var p = { action: 'submit', cls: cls, subject: subject, teacher: teacher, contact: $('contact').value.trim(), questions: questions, website: document.querySelector('[name=website]').value };
+    var p = { action: 'submit', cls: cls, subject: subject, teacher: teacher, questions: questions, website: document.querySelector('[name=website]').value };
     var go = f ? readFile(f).then(function (b64) { p.fileData = b64; p.fileName = f.name; }) : Promise.resolve();
     go.then(function () { return api(p); }).then(function (d) {
       clearTimeout(slow);
