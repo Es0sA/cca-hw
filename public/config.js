@@ -1,0 +1,1 @@
+window.CCA_API = "";

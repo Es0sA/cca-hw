@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Admin | Holiday assignment, Calvary Crown Academy</title>
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:title" content="Admin | Holiday assignment, Calvary Crown Academy">
+<meta name="theme-color" content="#f4f7f6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%230b6b5c'/%3E%3Cpath d='M12 44 L17 22 L27 33 L32 17 L37 33 L47 22 L52 44 Z' fill='%23ffffff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 44"><path d="M4 40 L10 8 L22 24 L32 4 L42 24 L54 8 L60 40 Z"/></svg></span>
+      <span class="brand-text"><span class="brand-name">Calvary Crown Academy</span><span class="brand-sub">Holiday assignment admin</span></span>
+    </a>
+    <nav class="links" aria-label="Main">
+      <a href="index.html">Back to the teacher page</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section id="loginView" class="login" aria-labelledby="h-login">
+    <form id="loginForm" class="login-card" novalidate>
+      <h1 id="h-login">Admin sign in</h1>
+      <div class="field">
+        <label for="pw">Password</label>
+        <input id="pw" type="password" autocomplete="current-password" aria-describedby="loginMsg">
+      </div>
+      <div id="loginMsg" class="notice notice--err" role="alert" hidden></div>
+      <button class="btn btn--primary btn--block" type="submit">Sign in</button>
+    </form>
+  </section>
+
+  <section id="adminView" class="sec" aria-labelledby="h-sub" hidden>
+    <div class="wrap">
+      <div class="adm-bar">
+        <div>
+          <h1 id="h-sub" style="font-size:var(--t-h2);margin:0">Submissions</h1>
+          <p class="sub" id="summary" role="status"></p>
+        </div>
+        <div class="actions">
+          <button class="btn btn--secondary btn--small" id="refresh" type="button">Refresh list</button>
+          <button class="btn btn--secondary btn--small" id="dlJson" type="button">Download all (JSON)</button>
+          <button class="btn btn--secondary btn--small" id="logout" type="button">Sign out</button>
+        </div>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Filter by class" id="tabs"></div>
+      <div id="panel" role="tabpanel"></div>
+    </div>
+  </section>
+</main>
+
+<dialog id="confirmBox" aria-labelledby="cbTitle">
+  <div class="cb-body">
+    <h2 id="cbTitle">Take this subject down?</h2>
+    <p id="cbText"></p>
+    <div class="actions">
+      <button class="btn btn--secondary" type="button" id="cbNo">Keep it</button>
+      <button class="btn btn--danger" type="button" id="cbOk">Take it down</button>
+    </div>
+  </div>
+</dialog>
+
+<script src="config.js"></script>
+<script>
+(function () {
+  var API = window.CCA_API || '', token = sessionStorage.getItem('cca_tok') || '', data = null, active = 'ALL';
+  function $(i) { return document.getElementById(i); }
+  function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+  function api(p) {
+    return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(p), redirect: 'follow' }).then(function (r) { return r.json(); });
+  }
+  function authed(p) { p.token = token; return api(p).then(function (d) { if (d && d.error === 'auth') { signOut(true); throw new Error('auth'); } return d; }); }
+
+  function show(loggedIn) { $('loginView').hidden = loggedIn; $('adminView').hidden = !loggedIn; }
+  function signOut(expired) {
+    token = ''; sessionStorage.removeItem('cca_tok'); show(false);
+    if (expired) { var m = $('loginMsg'); m.textContent = 'Your session ended. Sign in again.'; m.hidden = false; }
+  }
+
+  $('loginForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var m = $('loginMsg'); m.hidden = true;
+    if (!API) { m.textContent = 'The site is not connected yet.'; m.hidden = false; return; }
+    api({ action: 'login', password: $('pw').value }).then(function (d) {
+      if (d.ok && d.token) { token = d.token; sessionStorage.setItem('cca_tok', token); $('pw').value = ''; show(true); load(); }
+      else { m.textContent = d.error || 'Could not sign in.'; m.hidden = false; $('pw').setAttribute('aria-invalid', 'true'); }
+    }).catch(function () { m.textContent = 'Could not reach the server. Try again.'; m.hidden = false; });
+  });
+
+  $('logout').addEventListener('click', function () { signOut(false); });
+  $('refresh').addEventListener('click', load);
+  $('dlJson').addEventListener('click', function () {
+    if (!data) return;
+    var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'holiday-submissions.json'; a.click();
+  });
+
+  function load() {
+    $('summary').textContent = 'Loading...';
+    authed({ action: 'list' }).then(function (d) { data = d; render(); }).catch(function () {});
+  }
+
+  /* Confirmation: plain buttons that settle one promise. Escape and backdrop clicks count as "keep it". */
+  var pending = null;
+  function settle(yes) {
+    var box = $('confirmBox'), done = pending; pending = null;
+    if (box.open) box.close();
+    if (done) done(yes);
+  }
+  $('cbOk').addEventListener('click', function () { settle(true); });
+  $('cbNo').addEventListener('click', function () { settle(false); });
+  $('confirmBox').addEventListener('cancel', function (e) { e.preventDefault(); settle(false); });
+  $('confirmBox').addEventListener('click', function (e) { if (e.target === $('confirmBox')) settle(false); });
+  function confirmTakedown(s) {
+    return new Promise(function (resolve) {
+      $('cbText').textContent = s.cls + ', ' + s.subject + ', reopens so a teacher can send it again. The old text stays in the History tab of the sheet.';
+      pending = resolve; $('confirmBox').showModal(); $('cbNo').focus();
+    });
+  }
+
+  function render() {
+    var subs = data.submissions, missing = data.missing;
+    $('summary').textContent = subs.length + ' submitted, ' + missing.length + ' still open.';
+    var classes = [];
+    subs.concat(missing).forEach(function (x) { if (classes.indexOf(x.cls) < 0) classes.push(x.cls); });
+    var tabs = $('tabs'); tabs.innerHTML = '';
+    ['ALL'].concat(classes).concat(['MISSING']).forEach(function (k) {
+      var b = el('button', 'tab', k === 'ALL' ? 'All submissions' : k === 'MISSING' ? 'Still open' : k);
+      b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(k === active));
+      b.addEventListener('click', function () { active = k; render(); });
+      tabs.appendChild(b);
+    });
+    var panel = $('panel'); panel.innerHTML = '';
+    if (active === 'MISSING') {
+      if (!missing.length) panel.appendChild(el('p', 'empty', 'Every subject has been submitted.'));
+      var by = {}; missing.forEach(function (m) { (by[m.cls] = by[m.cls] || []).push(m.subject); });
+      Object.keys(by).forEach(function (c) {
+        var box = el('div', 'miss-class'); box.appendChild(el('h2', null, c));
+        var chips = el('div', 'chips'); by[c].forEach(function (s) { chips.appendChild(el('span', 'chip', s)); });
+        box.appendChild(chips); panel.appendChild(box);
+      });
+      return;
+    }
+    var list = subs.filter(function (s) { return active === 'ALL' || s.cls === active; });
+    if (!list.length) { panel.appendChild(el('p', 'empty', 'Nothing has been submitted in this view yet.')); return; }
+    list.forEach(function (s) {
+      var card = el('article', 'entry');
+      var top = el('div', 'entry-top');
+      top.appendChild(el('h2', null, s.cls + ': ' + s.subject));
+      top.appendChild(el('p', 'meta', 'Sent by ' + s.teacher + (s.contact ? ' (' + s.contact + ')' : '') + ' on ' + new Date(s.time).toLocaleString()));
+      card.appendChild(top);
+      if (s.questions) { var q = el('pre', 'qbox', s.questions); q.tabIndex = 0; q.setAttribute('role', 'region'); q.setAttribute('aria-label', 'Questions for ' + s.subject); card.appendChild(q); }
+      var act = el('div', 'actions');
+      if (s.hasFile) {
+        var dl = el('button', 'btn btn--secondary btn--small', 'Download ' + (s.fileName || 'file')); dl.type = 'button';
+        dl.addEventListener('click', function () { download(s, dl); }); act.appendChild(dl);
+      }
+      var td = el('button', 'btn btn--danger btn--small', 'Take down'); td.type = 'button';
+      td.addEventListener('click', function () {
+        confirmTakedown(s).then(function (yes) {
+          if (!yes) return;
+          td.disabled = true;
+          authed({ action: 'takedown', id: s.id }).then(function (d) {
+            if (d.ok) load(); else { $('summary').textContent = d.error || 'Could not take it down.'; td.disabled = false; }
+          }).catch(function () { td.disabled = false; });
+        });
+      });
+      act.appendChild(td); card.appendChild(act); panel.appendChild(card);
+    });
+  }
+
+  function download(s, btn) {
+    btn.disabled = true;
+    authed({ action: 'file', id: s.id }).then(function (d) {
+      btn.disabled = false;
+      if (d.driveUrl) { window.open(d.driveUrl, '_blank', 'noopener'); return; }
+      if (!d.ok) { $('summary').textContent = d.error || 'No file found.'; return; }
+      var bin = atob(d.data), bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes])); a.download = d.name || 'file'; a.click();
+    }).catch(function () { btn.disabled = false; });
+  }
+
+  if (token && API) { show(true); load(); } else show(false);
+})();
+</script>
+</body>
+</html>

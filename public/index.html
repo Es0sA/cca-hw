@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Holiday assignment questions | Calvary Crown Academy</title>
+<meta name="description" content="Teachers send in holiday assignment questions by class and subject. A subject already sent shows as submitted.">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Holiday assignment questions | Calvary Crown Academy">
+<meta property="og:description" content="Teachers send in holiday assignment questions by class and subject. A subject already sent shows as submitted.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#f4f7f6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%230b6b5c'/%3E%3Cpath d='M12 44 L17 22 L27 33 L32 17 L37 33 L47 22 L52 44 Z' fill='%23ffffff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 44"><path d="M4 40 L10 8 L22 24 L32 4 L42 24 L54 8 L60 40 Z"/></svg></span>
+      <span class="brand-text"><span class="brand-name">Calvary Crown Academy</span><span class="brand-sub">Holiday assignment</span></span>
+    </a>
+    <nav class="links" aria-label="Main">
+      <a href="#register">Subjects</a>
+      <a href="#submit">Send questions</a>
+      <a href="admin.html">Admin</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="open-block" aria-labelledby="h1">
+    <div class="wrap open-grid">
+      <div>
+        <h1 id="h1">Holiday assignment questions for all six classes</h1>
+        <p class="lead measure">Pick your class and subject, then paste the questions or upload a file. A subject is sent once, then shows as submitted for everyone.</p>
+        <div class="btn-row">
+          <a class="btn btn--primary" href="#submit">Send questions</a>
+          <a class="btn btn--secondary" href="#register">See open subjects</a>
+        </div>
+      </div>
+      <div class="tally" aria-live="polite">
+        <dl class="tally-list" aria-label="Progress so far">
+          <div class="tally-line"><dt>subjects submitted</dt><dd id="statDone">0</dd></div>
+          <div class="tally-line"><dt>subjects still open</dt><dd id="statOpen">0</dd></div>
+        </dl>
+        <div class="tally-meter" role="img" aria-label="Share of subjects submitted"><i id="statBar"></i></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="register" class="sec" aria-labelledby="h-register">
+    <div class="wrap">
+      <h2 id="h-register">Subjects by class</h2>
+      <p class="sub measure">A subject marked submitted is taken. If a teacher sent the wrong questions, ask the admin to take them down and the subject opens again.</p>
+      <div id="boardErr" class="notice notice--err" role="alert" hidden></div>
+      <div id="board-grid" class="register" aria-busy="true">
+        <div class="skel" aria-hidden="true"></div><div class="skel" aria-hidden="true"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="submit" class="sec sec--form" aria-labelledby="h-submit">
+    <div class="wrap">
+      <h2 id="h-submit">Send questions</h2>
+      <p class="sub measure">Type or paste the questions, upload a file, or do both. Typed questions are kept exactly as written.</p>
+
+      <form id="form" class="form" novalidate>
+        <div id="errSummary" class="notice notice--err" role="alert" tabindex="-1" aria-labelledby="errTitle" hidden>
+          <h3 id="errTitle">Fix these before sending</h3>
+          <ul id="errList"></ul>
+        </div>
+
+        <div class="field">
+          <label for="cls">Class</label>
+          <select id="cls" name="cls" aria-describedby="err-cls" required><option value="">Choose your class</option></select>
+          <p class="field-error" id="err-cls" hidden></p>
+        </div>
+        <div class="field">
+          <label for="subject">Subject</label>
+          <select id="subject" name="subject" aria-describedby="subjHint err-subject" required disabled><option value="">Choose a class first</option></select>
+          <p class="hint" id="subjHint"></p>
+          <p class="field-error" id="err-subject" hidden></p>
+        </div>
+        <div class="field-pair">
+          <div class="field">
+            <label for="teacher">Your name</label>
+            <input id="teacher" name="teacher" type="text" autocomplete="name" maxlength="120" aria-describedby="err-teacher" required>
+            <p class="field-error" id="err-teacher" hidden></p>
+          </div>
+          <div class="field">
+            <label for="contact">Phone or email <span class="opt">(optional)</span></label>
+            <input id="contact" name="contact" type="text" inputmode="email" maxlength="120" autocomplete="email">
+          </div>
+        </div>
+        <div class="field">
+          <label for="questions">Questions</label>
+          <textarea id="questions" name="questions" rows="10" maxlength="60000" aria-describedby="err-questions" placeholder="1. ...&#10;2. ...&#10;3. ..."></textarea>
+          <p class="field-error" id="err-questions" hidden></p>
+        </div>
+        <div class="field">
+          <label for="file">Or upload a file <span class="opt">(Word, PDF, text or image, up to 6 MB)</span></label>
+          <input id="file" name="file" type="file" accept=".pdf,.doc,.docx,.txt,.png,.jpg,.jpeg,.webp" aria-describedby="fileHint">
+          <p class="hint" id="fileHint"></p>
+        </div>
+        <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+        <button class="btn btn--primary btn--block" id="send" type="submit">Send questions</button>
+        <p class="form-status" id="formMsg" role="status"></p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in"><span>Calvary Crown Academy</span><span>Discovering you</span></div>
+</footer>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

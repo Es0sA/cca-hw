@@ -1,0 +1,16 @@
+# test scaffolding, screenshots and checker output stay local
+test/
+public/.taste-skill/chrome-check/
+public/.taste-skill/consistency/
+public/.taste-skill/gate/
+public/.taste-skill/gate.json
+public/.taste-skill/gate-blocks.json
+public/.taste-skill/build.json
+# never commit secrets
+.env
+*.pem
+*.key
+
+# local tooling, not part of the site
+public/.taste-skill/
+gen_seed.py
