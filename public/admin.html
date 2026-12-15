@@ -20,7 +20,7 @@
       <span class="brand-text"><span class="brand-name">Calvary Crown Academy</span><span class="brand-sub">Holiday assignment admin</span></span>
     </a>
     <nav class="links" aria-label="Main">
-      <a href="index.html">Back to the teacher page</a>
+      <a href="index.html"><span class="l-long">Back to the teacher page</span><span class="l-short" aria-hidden="true">Teacher page</span></a>
     </nav>
   </div>
 </header>
@@ -137,7 +137,11 @@
     subs.concat(missing).forEach(function (x) { if (classes.indexOf(x.cls) < 0) classes.push(x.cls); });
     var tabs = $('tabs'); tabs.innerHTML = '';
     ['ALL'].concat(classes).concat(['MISSING']).forEach(function (k) {
-      var b = el('button', 'tab', k === 'ALL' ? 'All submissions' : k === 'MISSING' ? 'Still open' : k);
+      var full = k === 'ALL' ? 'All submissions' : k === 'MISSING' ? 'Still open' : k;
+      var short = k === 'ALL' ? 'All' : k === 'MISSING' ? 'Open' : k.replace(/\s*\(.*\)/, '');
+      var b = el('button', 'tab');
+      b.appendChild(el('span', 't-long', full)); b.appendChild(el('span', 't-short', short));
+      b.setAttribute('aria-label', full);
       b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(k === active));
       b.addEventListener('click', function () { active = k; render(); });
       tabs.appendChild(b);

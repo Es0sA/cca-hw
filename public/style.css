@@ -252,7 +252,9 @@ dialog .actions { justify-content: flex-end; }
   .field-pair { grid-template-columns: 1fr; }
   .btn-row .btn, .form .btn { width: 100%; }
   .nav-in { flex-wrap: nowrap; padding-block: var(--s1); min-height: 56px; }
-  .brand-name { font-size: var(--t-small); white-space: nowrap; }
+  .brand { min-width: 0; flex: 1 1 auto; }
+  .brand-text { min-width: 0; }
+  .brand-name { font-size: var(--t-small); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .links { width: auto; margin: 0; flex: none; }
   .links a { padding: 0 var(--s2); font-size: var(--t-small); }
   .links a:not(:last-child) { display: none; }
@@ -285,3 +287,18 @@ dialog .actions { justify-content: flex-end; }
 .linkbtn { justify-self: start; min-height: 44px; padding: 0; border: 0; background: none; color: var(--accent); font: 600 var(--t-small) var(--font); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .linkbtn:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 40%, transparent); outline-offset: 2px; border-radius: 4px; }
 .field:has(.locked) { display: grid; gap: var(--s2); }
+
+/* Header link: full wording on wide screens, short on phones so it never collides with the school name */
+.l-short { display: none; }
+.t-short { display: none; }
+@media (max-width: 640px) {
+  .l-long { display: none; }
+  .l-short { display: inline; }
+  .brand-name { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.15; }
+  /* Admin class tabs: an even grid, not ragged wrapped rows */
+  .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; }
+  .tab { padding: 0 var(--s1); text-align: center; font-size: var(--t-small); border-bottom-width: 3px; white-space: nowrap; }
+  .t-long { display: none; }
+  .t-short { display: inline; }
+}
+
