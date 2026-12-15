@@ -27,7 +27,7 @@
       if (!d.classes) throw new Error('bad');
       state.classes = d.classes;
       $('boardErr').hidden = true;
-      renderFilter(); renderBoard(); fillClass(); renderStats();
+      renderFilter(); renderBoard(); syncClass(); renderStats();
     }).catch(function () { showBoardErr('Could not load the subject list. Refresh the page in a moment.'); });
   }
 
@@ -51,7 +51,7 @@
       var short = n.replace(/\s*\(.*\)/, '');
       var b = el('button', 'fbtn', n === 'All' ? 'All classes' : short); b.type = 'button';
       b.setAttribute('aria-pressed', String(n === chosen));
-      b.addEventListener('click', function () { chosen = n; renderFilter(); renderBoard(); if (n !== 'All') { $('cls').value = n; fillSubject(); } });
+      b.addEventListener('click', function () { chosen = n; renderFilter(); renderBoard(); syncClass(); });
       box.appendChild(b);
     });
   }
@@ -76,17 +76,25 @@
     });
   }
 
-  function fillClass() {
-    var sel = $('cls'), keep = sel.value;
-    sel.innerHTML = '<option value="">Choose your class</option>';
-    state.classes.forEach(function (c) { var o = el('option', null, c.name); o.value = c.name; sel.appendChild(o); });
-    if (keep) { sel.value = keep; fillSubject(); }
+  /* The filter above is the only place the class is chosen. The form just shows it, locked. */
+  function syncClass() {
+    var inp = $('cls'), show = $('clsShow'), txt = $('clsText'), chg = $('clsChange');
+    var valid = chosen !== 'All' && state.classes.some(function (c) { return c.name === chosen; });
+    var prev = inp.value;
+    inp.value = valid ? chosen : '';
+    show.setAttribute('data-set', String(valid));
+    txt.textContent = valid ? chosen : 'No class chosen yet';
+    chg.textContent = valid ? 'Change class (scroll up)' : 'Choose your class (scroll up)';
+    if (prev !== inp.value) { $('subject').value = ''; }
+    if (prev !== inp.value) { $('subject').removeAttribute('aria-invalid'); $('err-subject').hidden = true; pruneSummary('subject'); }
+    if (valid) { show.removeAttribute('aria-invalid'); $('err-cls').hidden = true; $('err-cls').textContent = ''; pruneSummary('cls'); }
+    fillSubject();
   }
 
   function fillSubject() {
     var cname = $('cls').value, sel = $('subject'), keep = sel.value;
     sel.innerHTML = '';
-    if (!cname) { sel.appendChild(new Option('Choose a class first', '')); sel.disabled = true; $('subjHint').textContent = ''; return; }
+    if (!cname) { sel.appendChild(new Option('Choose a class above first', '')); sel.disabled = true; $('subjHint').textContent = ''; return; }
     var c = state.classes.filter(function (x) { return x.name === cname; })[0];
     sel.disabled = false; sel.appendChild(new Option('Choose your subject', ''));
     var open = 0;
@@ -102,22 +110,27 @@
   /* Errors: checked on submit, each under its own field, plus one focusable summary. */
   function clearErrors() {
     ['cls', 'subject', 'teacher', 'questions'].forEach(function (k) {
-      var f = $(k), e = $('err-' + k);
+      var f = k === 'cls' ? $('clsShow') : $(k), e = $('err-' + k);
       f.removeAttribute('aria-invalid'); e.hidden = true; e.textContent = '';
     });
     $('errSummary').hidden = true; $('errList').innerHTML = '';
   }
   function fieldError(key, text, list) {
-    var f = $(key), e = $('err-' + key);
+    var f = key === 'cls' ? $('clsShow') : $(key), e = $('err-' + key);
     f.setAttribute('aria-invalid', 'true'); e.textContent = text; e.hidden = false;
     list.push({ key: key, text: text });
+  }
+  function pruneSummary(key) {
+    var ul = $('errList'); if (!ul) return;
+    [].slice.call(ul.querySelectorAll('a')).forEach(function (a) { if (a.getAttribute('href') === '#' + key) a.parentNode.remove(); });
+    if (!ul.children.length) { $('errSummary').hidden = true; }
   }
   function showSummary(list) {
     var ul = $('errList'); ul.innerHTML = '';
     list.forEach(function (it) {
       var li = document.createElement('li'), a = el('a', null, it.text);
       a.href = '#' + it.key;
-      a.addEventListener('click', function (ev) { ev.preventDefault(); $(it.key).focus(); });
+      a.addEventListener('click', function (ev) { ev.preventDefault(); (it.key === 'cls' ? $('clsChange') : $(it.key)).focus(); });
       li.appendChild(a); ul.appendChild(li);
     });
     var box = $('errSummary'); box.hidden = false; box.focus();
@@ -134,7 +147,10 @@
     });
   }
 
-  $('cls').addEventListener('change', fillSubject);
+  $('clsChange').addEventListener('click', function () {
+    var t = $('register'); t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(function () { var b = document.querySelector('#filterBtns .fbtn[aria-pressed="true"]') || document.querySelector('#filterBtns .fbtn'); if (b) b.focus({ preventScroll: true }); }, 450);
+  });
   $('file').addEventListener('change', function () {
     var f = this.files[0], h = $('fileHint');
     if (!f) { h.textContent = ''; return; }
@@ -146,7 +162,7 @@
     clearErrors(); status('');
     var cls = $('cls').value, subject = $('subject').value, teacher = $('teacher').value.trim();
     var questions = $('questions').value.trim(), f = $('file').files[0], bad = [];
-    if (!cls) fieldError('cls', 'Choose your class.', bad);
+    if (!cls) fieldError('cls', 'Choose your class in Subjects by class above.', bad);
     if (cls && !subject) fieldError('subject', 'Choose a subject that is still open.', bad);
     if (teacher.length < 2) fieldError('teacher', 'Write your name.', bad);
     if (!questions && !f) fieldError('questions', 'Paste the questions here, or upload a file below.', bad);
@@ -162,7 +178,7 @@
       clearTimeout(slow);
       if (d.ok) {
         status('Your ' + subject + ' questions for ' + cls + ' are in. The subject now shows as submitted.');
-        $('form').reset(); $('subject').innerHTML = '<option value="">Choose a class first</option>'; $('subject').disabled = true; $('fileHint').textContent = ''; $('subjHint').textContent = '';
+        var keepCls = chosen; $('form').reset(); $('fileHint').textContent = ''; chosen = keepCls; syncClass();
         return loadStatus();
       }
       var list = []; fieldError('questions', d.error || 'Could not save. Try again.', list); showSummary(list);

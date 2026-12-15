@@ -77,9 +77,15 @@
         </div>
 
         <div class="field">
-          <label for="cls">Class</label>
-          <select id="cls" name="cls" aria-describedby="err-cls" required><option value="">Choose your class</option></select>
+          <span class="label" id="clsLabel">Class</span>
+          <input type="hidden" id="cls" name="cls" value="">
+          <div class="locked" id="clsShow" role="group" aria-labelledby="clsLabel" aria-describedby="clsHint err-cls" data-set="false">
+            <span class="locked-value" id="clsText">No class chosen yet</span>
+            <svg class="locked-icon" viewBox="0 0 20 20" aria-hidden="true"><rect x="4.5" y="9" width="11" height="8" rx="1.5"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9"/></svg>
+          </div>
+          <p class="hint" id="clsHint">Pick your class under Subjects by class above. This follows it automatically.</p>
           <p class="field-error" id="err-cls" hidden></p>
+          <button type="button" class="linkbtn" id="clsChange">Change class (scroll up)</button>
         </div>
         <div class="field">
           <label for="subject">Subject</label>
@@ -122,5 +128,5 @@
 
 <script src="config.js"></script>
 <script src="app.js"></script>
-<!-- cf-autodeploy-check --></body>
+</body>
 </html>

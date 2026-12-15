@@ -275,3 +275,13 @@ dialog .actions { justify-content: flex-end; }
 .fbtn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .register.is-filtered { grid-template-columns: 1fr; }
 @media (max-width: 640px) { .filter-btns { display: grid; grid-template-columns: repeat(3, 1fr); } .fbtn { padding: 0 var(--s2); } .fbtn:first-child { grid-column: 1 / -1; } }
+
+/* Class in the form is locked to the filter above, one source of truth */
+.label { display: block; font-weight: 600; color: var(--ink); }
+.locked { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); min-height: 52px; padding: 0 var(--s4); border: 1.5px solid var(--ink-2); border-left-width: 6px; border-radius: var(--r-sm); background: var(--ground); color: var(--ink); font: 700 1rem var(--font); }
+.locked[data-set="false"] { background: var(--ground); color: var(--muted); border: 1.5px dashed var(--rule-strong); font-weight: 500; }
+.locked[aria-invalid="true"] { border: 2px solid var(--err-ink); background: var(--err-wash); color: var(--ink); }
+.locked-icon { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; opacity: .7; }
+.linkbtn { justify-self: start; min-height: 44px; padding: 0; border: 0; background: none; color: var(--accent); font: 600 var(--t-small) var(--font); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.linkbtn:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 40%, transparent); outline-offset: 2px; border-radius: 4px; }
+.field:has(.locked) { display: grid; gap: var(--s2); }
