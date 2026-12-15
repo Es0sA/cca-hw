@@ -27,7 +27,7 @@
       if (!d.classes) throw new Error('bad');
       state.classes = d.classes;
       $('boardErr').hidden = true;
-      renderBoard(); fillClass(); renderStats();
+      renderFilter(); renderBoard(); fillClass(); renderStats();
     }).catch(function () { showBoardErr('Could not load the subject list. Refresh the page in a moment.'); });
   }
 
@@ -44,9 +44,21 @@
     $('statBar').style.width = total ? Math.round(done / total * 100) + '%' : '0%';
   }
 
+  var chosen = 'All';
+  function renderFilter() {
+    var box = $('filterBtns'); box.innerHTML = '';
+    ['All'].concat(state.classes.map(function (c) { return c.name; })).forEach(function (n) {
+      var short = n.replace(/\s*\(.*\)/, '');
+      var b = el('button', 'fbtn', n === 'All' ? 'All classes' : short); b.type = 'button';
+      b.setAttribute('aria-pressed', String(n === chosen));
+      b.addEventListener('click', function () { chosen = n; renderFilter(); renderBoard(); if (n !== 'All') { $('cls').value = n; fillSubject(); } });
+      box.appendChild(b);
+    });
+  }
   function renderBoard() {
     var g = $('board-grid'); g.innerHTML = ''; g.setAttribute('aria-busy', 'false');
-    state.classes.forEach(function (c) {
+    g.classList.toggle('is-filtered', chosen !== 'All');
+    state.classes.filter(function (c) { return chosen === 'All' || c.name === chosen; }).forEach(function (c) {
       var sec = el('section', 'reg-class'); sec.setAttribute('aria-label', c.name);
       var head = el('div', 'reg-head');
       head.appendChild(el('h3', null, c.name));

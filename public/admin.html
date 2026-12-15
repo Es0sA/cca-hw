@@ -30,6 +30,10 @@
     <form id="loginForm" class="login-card" novalidate>
       <h1 id="h-login">Admin sign in</h1>
       <div class="field">
+        <label for="un">Username</label>
+        <input id="un" type="text" autocomplete="username" autocapitalize="none" spellcheck="false">
+      </div>
+      <div class="field">
         <label for="pw">Password</label>
         <input id="pw" type="password" autocomplete="current-password" aria-describedby="loginMsg">
       </div>
@@ -89,9 +93,9 @@
     e.preventDefault();
     var m = $('loginMsg'); m.hidden = true;
     if (!API) { m.textContent = 'The site is not connected yet.'; m.hidden = false; return; }
-    api({ action: 'login', password: $('pw').value }).then(function (d) {
+    api({ action: 'login', username: $('un').value, password: $('pw').value }).then(function (d) {
       if (d.ok && d.token) { token = d.token; sessionStorage.setItem('cca_tok', token); $('pw').value = ''; show(true); load(); }
-      else { m.textContent = d.error || 'Could not sign in.'; m.hidden = false; $('pw').setAttribute('aria-invalid', 'true'); }
+      else { m.textContent = d.error || 'Could not sign in.'; m.hidden = false; $('pw').setAttribute('aria-invalid', 'true'); $('un').setAttribute('aria-invalid', 'true'); }
     }).catch(function () { m.textContent = 'Could not reach the server. Try again.'; m.hidden = false; });
   });
 
@@ -157,7 +161,7 @@
       top.appendChild(el('h2', null, s.cls + ': ' + s.subject));
       top.appendChild(el('p', 'meta', 'Sent by ' + s.teacher + (s.contact ? ' (' + s.contact + ')' : '') + ' on ' + new Date(s.time).toLocaleString()));
       card.appendChild(top);
-      if (s.questions) { var q = el('pre', 'qbox', s.questions); q.tabIndex = 0; q.setAttribute('role', 'region'); q.setAttribute('aria-label', 'Questions for ' + s.subject); card.appendChild(q); }
+      if (s.questions) { var q = el('pre', 'qbox', s.questions); q.tabIndex = 0; q.setAttribute('aria-label', 'Questions for ' + s.cls + ', ' + s.subject); card.appendChild(q); }
       var act = el('div', 'actions');
       if (s.hasFile) {
         var dl = el('button', 'btn btn--secondary btn--small', 'Download ' + (s.fileName || 'file')); dl.type = 'button';

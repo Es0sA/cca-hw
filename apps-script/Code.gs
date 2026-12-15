@@ -3,6 +3,7 @@
  * Runs as the owner. Data lives in the owner's Google Sheet and Drive folder.
  *
  * Script Properties used (set once, never in the repo):
+ *   ADMIN_USERNAME   username for the admin dashboard
  *   ADMIN_PASSWORD   password for the admin dashboard
  *   SHEET_ID         id of the data spreadsheet
  *   FOLDER_ID        id of the Drive folder that receives uploaded files
@@ -161,10 +162,12 @@ function adminLogin_(p) {
   var cache = CacheService.getScriptCache();
   var fails = parseInt(cache.get('loginfails') || '0', 10);
   if (fails >= 10) return { error: 'Too many attempts. Wait 15 minutes.' };
-  var pw = props_().getProperty('ADMIN_PASSWORD');
-  if (!pw || !safeEq_(p.password || '', pw)) {
+  var pw = props_().getProperty('ADMIN_PASSWORD'), un = props_().getProperty('ADMIN_USERNAME');
+  var okUser = un && safeEq_(String(p.username || '').trim().toLowerCase(), String(un).toLowerCase());
+  var okPass = pw && safeEq_(p.password || '', pw);
+  if (!(okUser && okPass)) {
     cache.put('loginfails', String(fails + 1), 900);
-    return { error: 'Wrong password.' };
+    return { error: 'Wrong username or password.' };
   }
   cache.remove('loginfails');
   return { ok: true, token: newSession_() };
