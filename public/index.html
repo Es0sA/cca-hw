@@ -39,7 +39,6 @@
         <h1 id="h1">Holiday assignment questions for all six classes</h1>
         <p class="lead measure">Pick your class and subject, then paste the questions or upload a file. A subject is sent once, then shows as submitted for everyone.</p>
         <div class="btn-row">
-          <a class="btn btn--primary" href="#submit">Send questions</a>
           <a class="btn btn--secondary" href="#register">See open subjects</a>
         </div>
       </div>
@@ -58,6 +57,10 @@
       <h2 id="h-register">Subjects by class</h2>
       <p class="sub measure">A subject marked submitted is taken. If a teacher sent the wrong questions, ask the admin to take them down and the subject opens again.</p>
       <div class="filter" role="group" aria-label="Show one class"><span class="filter-label" id="fl">Your class</span><div id="filterBtns" class="filter-btns"></div></div>
+      <div class="go">
+        <button type="button" class="btn btn--primary btn--block" id="goSend" aria-describedby="goHint">Send questions</button>
+        <p class="hint" id="goHint" role="status">Pick your class above, then tap Send questions.</p>
+      </div>
       <div id="boardErr" class="notice notice--err" role="alert" hidden></div>
       <div id="board-grid" class="register" aria-busy="true">
         <div class="skel" aria-hidden="true"></div><div class="skel" aria-hidden="true"></div>
@@ -115,6 +118,15 @@
     </div>
   </section>
 </main>
+
+<dialog class="done" id="doneDlg" aria-labelledby="doneTitle" aria-describedby="doneMsg">
+  <div class="done-in">
+    <svg class="done-tick" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9"/><path d="M5.5 10.5l3 3 6-7"/></svg>
+    <h2 id="doneTitle">Questions received</h2>
+    <p id="doneMsg"></p>
+    <button type="button" class="btn btn--primary btn--block" id="doneOk">Okay</button>
+  </div>
+</dialog>
 
 <footer class="foot">
   <div class="wrap foot-in"><span>Calvary Crown Academy</span><span>Discovering you</span></div>

@@ -88,6 +88,9 @@
     if (prev !== inp.value) { $('subject').value = ''; }
     if (prev !== inp.value) { $('subject').removeAttribute('aria-invalid'); $('err-subject').hidden = true; pruneSummary('subject'); }
     if (valid) { show.removeAttribute('aria-invalid'); $('err-cls').hidden = true; $('err-cls').textContent = ''; pruneSummary('cls'); }
+    var go = $('goSend');
+    go.setAttribute('data-ready', String(valid)); go.removeAttribute('data-nudge');
+    $('goHint').textContent = valid ? 'Sending for ' + chosen + '.' : 'Pick your class above, then tap Send questions.';
     fillSubject();
   }
 
@@ -147,6 +150,30 @@
     });
   }
 
+  /* Success pop-up: one Okay button, then back to the top of the page (class buttons). */
+  function showDone(text) {
+    var d = $('doneDlg'); $('doneMsg').textContent = text;
+    if (d.showModal) { d.showModal(); } else { d.setAttribute('open', ''); }
+    $('doneOk').focus();
+  }
+  function closeDone() {
+    var d = $('doneDlg');
+    if (d.close) { d.close(); } else { d.removeAttribute('open'); }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  $('doneOk').addEventListener('click', closeDone);
+  $('doneDlg').addEventListener('cancel', function (ev) { ev.preventDefault(); closeDone(); });
+  $('doneDlg').addEventListener('click', function (ev) { if (ev.target === this) closeDone(); });
+
+  $('goSend').addEventListener('click', function () {
+    if (!$('cls').value) {
+      $('goHint').textContent = 'Choose a class first (Basic 7 to SS 3), then tap Send questions.';
+      $('goSend').setAttribute('data-nudge', 'true');
+      return;
+    }
+    $('submit').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(function () { var s = $('subject'); if (s && !s.disabled) s.focus({ preventScroll: true }); }, 450);
+  });
   $('clsChange').addEventListener('click', function () {
     var t = $('register'); t.scrollIntoView({ behavior: 'smooth', block: 'start' });
     setTimeout(function () { var b = document.querySelector('#filterBtns .fbtn[aria-pressed="true"]') || document.querySelector('#filterBtns .fbtn'); if (b) b.focus({ preventScroll: true }); }, 450);
@@ -177,9 +204,10 @@
     go.then(function () { return api(p); }).then(function (d) {
       clearTimeout(slow);
       if (d.ok) {
-        status('Your ' + subject + ' questions for ' + cls + ' are in. The subject now shows as submitted.');
+        status('');
+        var doneText = 'Your ' + subject + ' questions for ' + cls + ' are in. The subject now shows as submitted.';
         var keepCls = chosen; $('form').reset(); $('fileHint').textContent = ''; chosen = keepCls; syncClass();
-        return loadStatus();
+        return loadStatus().then(function () { showDone(doneText); });
       }
       var list = []; fieldError('questions', d.error || 'Could not save. Try again.', list); showSummary(list);
       return loadStatus();
